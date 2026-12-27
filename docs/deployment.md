@@ -154,7 +154,7 @@ and [NixOS flakes documentation](https://wiki.nixos.org/wiki/Flakes) for details
 Install the command persistently:
 
 ```sh
-nix profile add 'git+ssh://git@github.com/tomasmark79/translation-api?ref=main'
+nix profile add 'git+https://github.com/tomasmark79/translation-api?ref=main'
 translation-api
 ```
 
@@ -171,7 +171,7 @@ To listen on all IPv4 interfaces at `0.0.0.0:5001`:
 ```sh
 translation-api --host 0.0.0.0 --port 5001
 # Or pass arguments directly through nix run:
-nix run 'git+ssh://git@github.com/tomasmark79/translation-api?ref=main' -- --host 0.0.0.0 --port 5001
+nix run 'git+https://github.com/tomasmark79/translation-api?ref=main' -- --host 0.0.0.0 --port 5001
 ```
 
 Run only one API instance on a given port. All job state lives in memory;
@@ -243,7 +243,7 @@ Add the input to your flake:
 
 ```nix
 inputs.translation-api = {
-  url = "git+ssh://git@github.com/tomasmark79/translation-api?ref=main";
+  url = "git+https://github.com/tomasmark79/translation-api?ref=main";
 };
 ```
 

@@ -10,7 +10,8 @@ python tests/smoke.py result/bin/translation-api
 
 Package checks run unit tests without a real model. The installed-command smoke
 test starts a local Ollama stub and verifies startup, health, asynchronous HTTP
-translation, trailing whitespace and invisible editor placeholders on blank lines. CI runs these checks on
+translation, trailing whitespace, invisible editor placeholders on blank lines and
+per-request model selection. CI runs these checks on
 Linux, Intel macOS and Apple Silicon macOS. It does not measure real model speed
 or prove GPU acceleration.
 
@@ -22,8 +23,8 @@ bash -n install-linux.sh
 python3 tests/check_installer.py
 ```
 
-This check installs real Python dependencies in a temporary home, runs the
-installed API against the Ollama stub, and checks updates, configuration
+This check installs real Python dependencies in a temporary home, runs the unit
+test suite and installed API against the Ollama stub, and checks updates, configuration
 preservation, uninstalling and refusal to replace unrelated files. It replaces
 systemctl with a stub, so it does not start or change real services. A separate
 Ubuntu CI job runs this check; actual systemd startup and other distributions
@@ -87,6 +88,7 @@ a translation is linguistically correct.
 
 The optional NLLB CPU backend remains a development option:
 `nix-shell nllb-shell.nix --run 'python server.py --backend nllb'`.
+Pass `--threads N` (default `4`) to adjust CPU threads for the NLLB backend.
 Its PyTorch/Transformers dependencies are separate from the portable Ollama
 package and are not covered by the cross-platform CI.
 

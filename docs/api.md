@@ -10,7 +10,15 @@
   `translatedText`, `detectedLanguage` and selected `model`, `failed` with `error`, or `cancelled`.
 - `DELETE /translations/<jobId>`: cancels a queued translation. Returns HTTP 200
   with `{"status":"cancelled"}`; repeating cancellation has the same result.
-  Running or completed jobs return HTTP 409; unknown jobs return HTTP 404.
+  Running, completed or failed jobs return HTTP 409; unknown jobs return HTTP 404.
+
+Completed job example:
+
+```json
+{"status":"done","translatedText":"Ahoj","detectedLanguage":{"language":"eng_Latn"},"model":"translategemma:4b"}
+```
+
+`detectedLanguage.language` uses the NLLB language code from `LANGUAGES` in [`server.py`](../server.py) (for example, `eng_Latn` or `ces_Latn`).
 
 ## Queue state and cancellation
 
@@ -93,10 +101,12 @@ servers do not advertise the capability and may silently ignore extra JSON field
 
 Every client can choose the target independently in each `POST /translate` request.
 Use `source: "auto"`, or omit `source`, for automatic source detection. `target`
-accepts language codes such as `cs` (Czech), `en` (English), `de` (German), `fr`
-(French), `es` (Spanish) and `pl` (Polish). Omitting `target` keeps the default `cs`;
+accepts short codes such as `cs` (Czech), `en` (English), `de` (German), `fr`
+(French), `es` (Spanish) and `pl` (Polish), as well as the corresponding NLLB codes
+from `LANGUAGES` (such as `ces_Latn` or `eng_Latn`). Omitting `target` keeps the default `cs`;
 `target: "auto"` is invalid. Explicit source codes remain available to existing
-clients.
+clients. When the detected or explicit `source` matches `target`, the normalized
+input is returned unchanged without calling the model.
 
 For example, an external program can request German output with automatic detection:
 
@@ -118,5 +128,19 @@ Native local clients can call it without an
 Origin header. It has no remote-access authentication. Request text and
 translations are not written to HTTP logs.
 
+
+## Error responses
+
+All responses include `Cache-Control: no-store`. Errors return JSON in the form
+`{"error": "..."}` with the following status codes:
+
+- `400`: invalid JSON, invalid/empty/`>10,000`-character `q`, invalid `source`, `target`, or `model`, or a model override on the NLLB backend.
+- `403`: disallowed `Origin` header.
+- `404`: unknown or expired `jobId` on `GET /translations/<jobId>` or `DELETE /translations/<jobId>`.
+- `409`: `DELETE /translations/<jobId>` on a running, completed, or failed job.
+- `413`: missing/empty `Content-Length` or request body larger than 64 KiB (`65536` bytes).
+- `415`: `Content-Type` is not `application/json`.
+- `429`: all 8 active queue slots are full.
+- `503`: Ollama is unavailable during the model check.
 
 [Back to the quick start](../README.md).

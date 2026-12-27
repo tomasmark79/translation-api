@@ -64,7 +64,7 @@
     <text x="72" y="272" class="eyebrow">CLIENT</text>
     <text x="72" y="308" class="name">App or extension</text>
     <text x="72" y="336" class="body">Text + language choices</text>
-    <text x="72" y="376" class="mono">q / source / target</text>
+    <text x="72" y="376" class="mono">q/source/target (+model)</text>
   </g>
   <g>
     <rect x="352" y="240" width="208" height="160" rx="6" fill="#f2e7e3" stroke="#bf4520" stroke-width="1.5"/>
